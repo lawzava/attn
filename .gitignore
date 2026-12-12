@@ -1,0 +1,63 @@
+# Binaries
+/server
+/attn-send
+/attn
+*.exe
+
+# Local data and env
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+*.env
+*.env.local
+*.env.private
+*.key
+*.pem
+*.secret
+*.secrets
+*.backup
+*.bak
+*.sqlite*
+*.db-*
+creds.json
+credentials.json
+/data/
+/backup/
+/backups/
+/secrets/
+/private/
+
+# Local host settings and service overrides
+/deploy/send.env.example
+/deploy/systemd/
+
+# Browser profiles, traces and screenshots
+.playwright-cli/
+.playwright/
+playwright/.auth/
+playwright-report/
+test-results/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+
+# Local shell and tool configuration
+/.bashrc
+/.bash_profile
+/.zshrc
+/.zprofile
+/.profile
+/.gitconfig
+/.gitmodules
+/.ripgreprc
+/.mcp.json
+
+# Local agent state
+/.claude/

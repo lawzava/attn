@@ -1,0 +1,23 @@
+# Only build inputs belong in the context, including go:embed assets.
+**
+!go.mod
+!go.sum
+!config.go
+!connectors.go
+!demo.go
+!main.go
+!sources.go
+!cmd/attn-send/main.go
+!internal/**/*.go
+!internal/web/templates/busy.html
+!internal/web/templates/enroll.html
+!internal/web/templates/inbox.html
+!internal/web/templates/layout.html
+!internal/web/templates/login.html
+!internal/web/templates/sharing.html
+!internal/web/templates/source_form.html
+!internal/web/templates/sources.html
+!internal/web/static/app.css
+!internal/web/static/app.js
+!internal/web/static/icon.svg
+**/*_test.go

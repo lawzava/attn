@@ -1,0 +1,11 @@
+{{template "head" .}}
+<main class="narrow access">
+  {{template "brand"}}
+  <h1>Your private inbox</h1>
+  <p class="hint">Use the passkey you set up for attn.</p>
+  <button class="primary" id="login">Sign in with passkey</button>
+  <noscript>Enable JavaScript to sign in with a passkey.</noscript>
+  <p id="msg" class="hint" role="status"></p>
+  <p class="hint">No passkey yet? <a href="/enroll">Add one with an enrollment code</a>.</p>
+</main>
+{{template "foot" .}}

@@ -1,0 +1,18 @@
+{{template "head" .}}
+<main class="narrow access">
+  {{template "brand"}}
+  <h1>Add a passkey</h1>
+  <p class="hint">Use your one-time code within 15 minutes. Your device will ask you to save a passkey.</p>
+  <details><summary>Get an enrollment code</summary>
+    <p>Run this on your attn server, replacing &lt;container&gt; with the container name.</p>
+    <code>docker exec &lt;container&gt; /app/server enroll</code>
+  </details>
+  <form id="enroll">
+    <label>Enrollment code <input id="code" required autocomplete="one-time-code" spellcheck="false"></label>
+    <button class="primary">Create passkey</button>
+  </form>
+  <p id="msg" class="hint" role="status"></p>
+  <noscript>Enable JavaScript to create a passkey.</noscript>
+  <a href="/login">Back to sign in</a>
+</main>
+{{template "foot" .}}

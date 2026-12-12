@@ -1,0 +1,16 @@
+{{template "head" .}}
+<main class="narrow busy">
+  <h1>When {{.Owner}} is busy</h1>
+  {{if .Unavailable}}
+  <p class="hint">Busy times are not available right now. Try again later.</p>
+  {{else}}
+  <p class="hint">Times in {{.Zone}}. Updated {{.Updated}}. Anything not listed is free.</p>
+  <ul class="days">
+  {{range .Days}}
+    <li><span class="day">{{.Label}}</span>
+      {{if .Ranges}}<span class="ranges">{{range $i, $r := .Ranges}}{{if $i}}, {{end}}{{$r}}{{end}}</span>{{else}}<span class="free">free</span>{{end}}</li>
+  {{end}}
+  </ul>
+  {{end}}
+</main>
+{{template "foot" .}}

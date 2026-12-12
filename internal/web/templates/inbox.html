@@ -1,0 +1,111 @@
+{{define "position"}}
+<input type="hidden" name="view" value="{{.View}}">
+<input type="hidden" name="priority" value="{{.Priority}}">
+{{end}}
+{{template "head" .}}
+{{template "nav" .}}
+<main>
+  {{if .Demo}}<p class="hint">Local sample inbox. Household sharing is disabled.</p>{{end}}
+  <div class="heading">
+    <h1>{{.Title}}</h1>
+    <span class="count">{{len .Items}} shown{{if eq .View "resolved"}} · up to 50 most recent{{else if eq .View "parked"}} · up to 200 most recent{{end}}</span>
+  </div>
+  <div class="toolbar">
+    <nav class="filters" aria-label="Filter by priority">
+      <a href="/?view={{.View}}"{{if not .Priority}} aria-current="true"{{end}}>All</a>
+      <a href="/?view={{.View}}&amp;priority=urgent"{{if eq .Priority "urgent"}} aria-current="true"{{end}}>Urgent</a>
+      <a href="/?view={{.View}}&amp;priority=attention"{{if eq .Priority "attention"}} aria-current="true"{{end}}>Attention</a>
+      <a href="/?view={{.View}}&amp;priority=fyi"{{if eq .Priority "fyi"}} aria-current="true"{{end}}>FYI</a>
+    </nav>
+    <details class="guide">
+      <summary>How triage works</summary>
+      <p><b>Later</b> waits for new activity. <b>Snooze</b> waits until the time you choose. You can return either to the inbox early.</p>
+      <p><b>Done</b> closes the item here, not at the source. Items can also close automatically when they expire or the source resolves them.</p>
+      <p>Apps can check whether their own items are active or resolved. They don’t get a read receipt or see your Later choices.</p>
+      {{if not .Demo}}{{template "feedFacts" .}}{{end}}
+    </details>
+  </div>
+  {{range .Items}}
+  <article class="item" aria-labelledby="title-{{.ID}}">
+    <div class="meta">
+      <span class="priority {{.Severity}}">{{if eq .Severity "fyi"}}FYI{{else}}{{.Severity}}{{end}}</span>
+      <span class="source">{{sourceReason .}}</span>
+      {{if gt .Count 1}}<span>{{.Count}} updates</span>{{end}}
+      <time title="{{local .UpdatedAt}}">{{ago .UpdatedAt}}</time>
+    </div>
+    <h2 id="title-{{.ID}}">{{or .Summary .Actor .Reason "Untitled item"}}</h2>
+    <div class="context">
+      {{if and .Actor .Summary}}<span>{{.Actor}}</span>{{end}}
+      {{if not .DueAt.IsZero}}<strong>Due {{local .DueAt}}</strong>{{end}}
+      {{if not .ExpiresAt.IsZero}}<span>{{if eq .State "resolved"}}Expiry{{else}}Expires{{end}} {{local .ExpiresAt}}</span>{{end}}
+      {{if eq .State "acked"}}<strong>Waiting for new activity</strong>{{end}}
+      {{if eq .State "snoozed"}}<strong>Snoozed until {{local .SnoozedUntil}}</strong>{{end}}
+      {{if and (eq .Source "app") (ne .State "resolved")}}<span id="closure-{{.ID}}">This app sees when the item closes and may infer you chose Done.</span>{{end}}
+    </div>
+    <div class="actions">
+      {{with href .Link}}<a href="{{.}}" rel="noopener noreferrer" target="_blank">Open
+        <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></a>{{end}}
+      {{if ne .State "resolved"}}
+        {{if eq $.View "parked"}}
+        <form method="post" action="/items/{{.ID}}/return">{{template "position" $}}
+          <button><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 2 2 6l4 4M2 6h7a5 5 0 0 1 5 5v2"/></svg>Return to inbox</button>
+        </form>
+        {{end}}
+        <form method="post" action="/items/{{.ID}}/dismiss">{{template "position" $}}
+          <button class="soft"{{if eq .Source "app"}} aria-describedby="closure-{{.ID}}"{{end}}><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m2 8 4 4 8-9"/></svg>Done</button>
+        </form>
+        <details class="expand defer">
+          <summary><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l3 2"/></svg>{{if eq $.View "parked"}}Change timing{{else}}Later{{end}}</summary>
+          <div class="inset">
+            <form method="post" action="/items/{{.ID}}/ack">{{template "position" $}}
+              <button>Until next activity</button>
+            </form>
+            <form class="row" method="post" action="/items/{{.ID}}/snooze">{{template "position" $}}
+              <select name="for" aria-label="Snooze for">
+                <option value="1h">1 hour</option><option value="3h">3 hours</option>
+                <option value="tomorrow">Tomorrow 08:00</option><option value="monday">Monday 08:00</option>
+              </select>
+              <button>Snooze</button>
+            </form>
+          </div>
+        </details>
+        {{if not $.Demo}}
+        <details class="expand privacy">
+          <summary>{{if eq .Visibility "household"}}Household · opted in{{else}}<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>Private{{end}}</summary>
+          <div class="inset">
+            <h3>Household feed</h3>
+            <p>The feed includes your note (extra spaces removed), item ID, type, urgency and when it arrived. No source, sender, original title or link.</p>
+            <p><b>#{{.ID}} · {{.Kind}} · {{.Severity}} · {{local .CreatedAt}}</b></p>
+            {{if eq .Visibility "household"}}
+              <blockquote>{{.HouseholdText}}</blockquote>
+              <form method="post" action="/items/{{.ID}}/unshare">{{template "position" $}}<button>Make private</button></form>
+            {{else}}
+              <form method="post" action="/items/{{.ID}}/share">{{template "position" $}}
+                <label>Note for the household<input name="text" maxlength="80" required autocomplete="off" placeholder="Busy until noon"></label>
+                <button class="primary">Opt in to household feed</button>
+              </form>
+            {{end}}
+            {{template "feedFacts" $}}
+          </div>
+        </details>
+        {{end}}
+      {{else}}
+        <span class="muted">{{if eq .Visibility "household"}}Previously opted in · not in feed{{else}}Private{{end}}</span>
+      {{end}}
+    </div>
+  </article>
+  {{else}}
+    <section class="empty">
+    {{if .Priority}}
+      <h2>No matches for this priority</h2><a href="/?view={{.View}}">Show all priorities</a>
+    {{else if eq .View "open"}}
+      <h2>You’re caught up</h2><p>New items from your apps and accounts will appear here.</p><a href="/sources">Set up or check sources</a>
+    {{else if eq .View "parked"}}
+      <h2>Nothing set aside</h2><p>Choose Later in your inbox to wait for new activity or snooze until a time.</p><a href="/">Go to inbox</a>
+    {{else}}
+      <h2>No closed items yet</h2><p>Items you mark Done and items closed automatically appear here.</p><a href="/">Go to inbox</a>
+    {{end}}
+    </section>
+  {{end}}
+</main>
+{{template "foot" .}}

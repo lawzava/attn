@@ -1,0 +1,80 @@
+{{template "head" .}}
+{{template "nav" .}}
+<main>
+<h1>Sources</h1>
+<p class="hint">Connect an account to read updates, or let an app send its own. Apps need no connected account.</p>
+<div class="guide-group">
+  <details id="apps">
+    <summary>Send from an app</summary>
+    <p>Register each sender on the server, for example <code>ATTN_APPS=ci:attention</code>. Set a unique random signing key of at least 32 bytes in <code>ATTN_APP_SECRET_CI</code> and restart attn.</p>
+    <p>On the sender, set <code>ATTN_URL</code> to the internal server address and supply the same key as <code>ATTN_SECRET</code>. This signs a request to <code>/in/app/{sender}</code>:</p>
+    <code>attn-send app --sender ci --op open --group build --id run42 --title "Build failed"</code>
+    <p>Reuse the group for updates, with a new ID each time. Keep private details out of names, groups and IDs.</p>
+  </details>
+  <details>
+    <summary>Privacy and pausing</summary>
+    <p>Original titles, senders and links stay out of the household feed. Choose Private on an item to opt in with a separate note.</p>
+    {{template "feedFacts" .}}
+    <p>Pausing stops account sync, not work already in progress. It keeps credentials and existing items. It does not stop app senders or revoke free/busy links. Cached busy times may remain. Manage links in <a href="/sharing">Sharing</a>.</p>
+  </details>
+</div>
+<h2>Your accounts</h2>
+{{if .Accounts}}
+<ul class="sources">
+{{range $a := .Accounts}}
+  <li>
+    <div class="row">
+      <strong>{{$a.ID}}</strong>
+      {{if not $a.HasCreds}}<span class="chip warn">no credentials</span>
+      {{else if not $a.Enabled}}<span class="chip">Paused</span>
+      {{else if eq $a.Source "github"}}<span class="chip">reference checks only</span>
+      {{else if $a.LastError}}<span class="chip bad">failing</span>
+      {{else if $a.LastOK.IsZero}}<span class="chip">starting</span>
+      {{else}}<span class="chip ok">syncing</span>{{end}}
+    </div>
+    <div class="meta">{{if eq $a.Source "github"}}Used by the reference checker below{{else if not $a.LastOK.IsZero}}last sync {{ago $a.LastOK}}{{else}}never synced{{end}}{{if $a.LastError}} · <span class="bad">{{$a.LastError}}</span>{{end}}</div>
+    <div class="actions">
+      {{if $a.Enabled}}<form method="post" action="/sources/{{$a.ID}}/disable"><button class="quiet">Pause</button></form>
+      {{else}}<form method="post" action="/sources/{{$a.ID}}/enable"><button>Start</button></form>{{end}}
+      <a class="button quiet" href="/sources/edit?account={{$a.ID}}">Edit</a>
+      {{with index $.Connect $a.Source}}<a class="button quiet" href="{{.}}?account={{$a.ID}}">Connect account</a>{{end}}
+    </div>
+    <details class="share">
+      <summary>Remove</summary>
+      <form method="post" action="/sources/purge">
+        <input type="hidden" name="account" value="{{$a.ID}}">
+        <label>Removes the credentials and every item and record from this source. Type <code>{{$a.ID}}</code> to confirm.
+          <input name="confirm" required autocomplete="off" spellcheck="false"></label>
+        <button class="bad">Remove {{$a.ID}}</button>
+      </form>
+    </details>
+  </li>
+{{end}}
+</ul>
+{{else}}<p class="hint">No accounts yet. Choose a source below to get started.</p>{{end}}
+
+<details class="guide">
+<summary>Reference checks</summary>
+<p class="hint">Only explicit upstream completion resolves reference items. Unavailable accounts and failed checks leave items unchanged.</p>
+{{if .RefStatuses}}<ul class="sources">
+{{range .RefStatuses}}<li><strong>{{.Scheme}}</strong><div class="meta">{{if .LastOK.IsZero}}no successful check yet{{else}}last successful check {{ago .LastOK}}{{end}}{{if .LastError}} · <span class="bad">{{.LastError}}</span>{{end}}</div></li>{{end}}
+</ul>{{else}}<p class="hint">No references checked yet.</p>{{end}}
+</details>
+
+<h2>Add a source</h2>
+<ul class="types">
+{{range .Types}}
+  <li><a href="/sources/new?type={{.ID}}"><strong>{{.Name}}</strong><span class="meta">{{.Summary}}</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M5 3l5 5-5 5"/></svg></a></li>
+{{end}}
+</ul>
+
+<details class="share">
+  <summary>Advanced: paste credentials JSON</summary>
+  <form method="post" action="/sources/creds">
+    <label>Account <input name="account" placeholder="imap:mailbox" required pattern="[a-z]+:[A-Za-z0-9._-]+" autocomplete="off"></label>
+    <label>Credentials JSON <textarea name="creds" rows="6" required autocomplete="off" spellcheck="false"></textarea></label>
+    <button class="quiet">Save JSON</button>
+  </form>
+</details>
+</main>
+{{template "foot" .}}

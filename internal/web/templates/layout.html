@@ -1,0 +1,44 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f7f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191e1b" media="(prefers-color-scheme: dark)">
+<title>{{.Title}} · attn</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+{{end}}
+
+{{define "brand"}}<a class="brand" href="/">
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 17h5a4 4 0 0 0 8 0h5v7H7z" fill="var(--on-accent)"/><circle cx="16" cy="11" r="3" fill="var(--on-accent)"/></svg>attn
+</a>{{end}}
+{{define "nav"}}
+<header class="bar">
+  {{template "brand"}}
+  <nav aria-label="Main">
+    <a href="/"{{if eq .View "open"}} aria-current="page"{{end}}>Inbox</a>
+    <a href="/?view=parked"{{if eq .View "parked"}} aria-current="page"{{end}}>Later</a>
+    <a href="/?view=resolved"{{if eq .View "resolved"}} aria-current="page"{{end}}>Done</a>
+    <a href="/sources"{{if eq .View "sources"}} aria-current="page"{{end}}>Sources</a>
+    <a href="/sharing"{{if eq .View "sharing"}} aria-current="page"{{end}}>Sharing</a>
+  </nav>
+  <form method="post" action="/logout"><button class="plain">Sign out</button></form>
+</header>
+{{if .Flash}}<p class="flash{{if .IsError}} err{{end}}" role="status">{{.Flash}}</p>{{end}}
+{{end}}
+
+{{define "feedFacts"}}
+  <p>The household feed includes up to {{.HouseholdMax}} opted-in items, highest priority first. Items waiting for activity still qualify. Snoozed and done items don’t. Opting in doesn’t confirm delivery to a device.</p>
+  <p>The feed reports service health and which source kinds are stale.{{if .OwnerCounts}} It also includes your name and counts of open urgent and attention items, even private ones.{{end}} Calendar links are separate.</p>
+{{end}}
+
+{{define "foot"}}
+</body>
+</html>
+{{end}}

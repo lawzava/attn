@@ -1,0 +1,50 @@
+{{template "head" .}}
+{{template "nav" .}}
+<main class="form">
+<p class="hint"><a href="/sources">← Sources</a></p>
+<h1>{{if .Edit}}Edit {{.Account}}{{else}}Add {{.Type.Name}}{{end}}</h1>
+{{if .Type.Summary}}<p class="hint">{{.Type.Summary}}</p>{{end}}
+
+{{if .Errors}}<div class="flash err" role="alert">{{range .Errors}}<p>{{.}}</p>{{end}}</div>{{end}}
+
+{{if .Type.Steps}}
+<section class="panel instructions">
+  <h2>Before you start</h2>
+  <ol class="steps">
+  {{range .Type.Steps}}<li>{{.Text}}{{if .Link}} <a href="{{href .Link}}" target="_blank" rel="noopener noreferrer">{{if .LinkText}}{{.LinkText}}{{else}}Open{{end}} ↗</a>{{end}}</li>{{end}}
+  </ol>
+  {{if .Type.Snippet}}<p class="help">{{.Type.SnippetLabel}}</p>{{if multiline .Type.Snippet}}<textarea class="snippet" readonly rows="10" spellcheck="false">{{.Type.Snippet}}</textarea>{{else}}<input class="snippet" readonly value="{{.Type.Snippet}}" spellcheck="false">{{end}}{{end}}
+</section>
+{{end}}
+
+<form method="post" action="{{if .Edit}}/sources/edit{{else}}/sources/new{{end}}" class="panel" autocomplete="off">
+  <h2>Account details</h2>
+  {{if .Edit}}<input type="hidden" name="account" value="{{.Account}}"><input type="hidden" name="rev" value="{{.Rev}}">
+  {{else}}<input type="hidden" name="type" value="{{.Type.ID}}">
+  <label>Name for this account
+    <input name="label" value="{{.Label}}" required pattern="[A-Za-z0-9._\-]{1,64}" spellcheck="false">
+    <span class="help">{{if .Type.LabelHelp}}{{.Type.LabelHelp}}{{else}}Short name, e.g. {{.Type.LabelDefault}}. The account becomes {{.Type.ID}}:&lt;name&gt;.{{end}}</span></label>
+  {{end}}
+  {{range .Fields}}
+  <label>{{.Label}}{{if not .Required}} <span class="optional">(optional)</span>{{end}}
+    {{if eq .Kind "secret"}}
+      <input type="password" name="{{.Key}}" {{if and .Required (not .Saved)}}required{{end}} placeholder="{{if .Saved}}Saved. Leave empty to keep it{{else}}{{.Placeholder}}{{end}}" autocomplete="new-password" spellcheck="false">
+    {{else if eq .Kind "list"}}
+      <textarea name="{{.Key}}" rows="3" placeholder="{{.Placeholder}}" spellcheck="false">{{.Value}}</textarea>
+    {{else if eq .Kind "number"}}
+      <input type="text" inputmode="numeric" name="{{.Key}}" value="{{.Value}}" {{if .Required}}required{{end}} placeholder="{{.Placeholder}}">
+    {{else}}
+      <input name="{{.Key}}" value="{{.Value}}" {{if .Required}}required{{end}} placeholder="{{.Placeholder}}" spellcheck="false">
+    {{end}}
+    {{if .Help}}<span class="help">{{.Help}}</span>{{end}}
+  </label>
+  {{end}}
+  <label class="check"><input type="checkbox" name="enable" {{if .Enable}}checked{{end}}> Start syncing after saving</label>
+  {{if .Type.Check}}<label class="check"><input type="checkbox" name="skip_test"> Save without testing the connection</label>{{end}}
+  <div class="row submit">
+    <button class="primary">{{if .Type.Check}}Test and save{{else}}Save{{end}}{{if and .Type.ConnectURL (not .Edit)}}, then connect{{end}}</button>
+    <a href="/sources">Cancel</a>
+  </div>
+</form>
+</main>
+{{template "foot" .}}

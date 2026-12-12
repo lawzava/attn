@@ -1,0 +1,65 @@
+{{template "head" .}}
+{{template "nav" .}}
+<main>
+<h1>Sharing</h1>
+<p class="hint">Free/busy links share calendar times only. They never include inbox items.</p>
+{{if .NewLink}}
+<section class="panel">
+  <h2>New free/busy link</h2>
+  <p class="hint">Copy it now; it is not shown again. Anyone with it sees when you are busy for the next two weeks, never what or with whom.</p>
+  <label>Page <input class="link" readonly value="{{.NewLink}}" aria-label="New link"></label>
+  <label>Calendar feed, for subscribing or the Google mirror script <input class="link" readonly value="{{.NewLink}}/calendar.ics" aria-label="New calendar feed"></label>
+</section>
+{{end}}
+<section class="panel">
+  <h2>Active free/busy links</h2>
+  {{if .Links}}
+  <ul class="sources">
+  {{range .Links}}
+    <li><strong>{{.Principal}}</strong>
+      <span class="meta">{{if .Accounts}}{{range $i, $a := .Accounts}}{{if $i}}, {{end}}{{$a}}{{end}}{{else}}all calendars, including future ones{{end}};
+        {{if .ExpiresAt.IsZero}}never expires{{else}}until {{local .ExpiresAt}}{{end}}</span>
+      <form method="post" action="/sharing/{{.ID}}/revoke"><button class="quiet">Revoke</button></form></li>
+  {{end}}
+  </ul>
+  {{else}}<p class="hint">No active links. Create one below to share availability.</p>{{end}}
+</section>
+<section class="panel">
+  <h2>Create a free/busy link</h2>
+  <p class="hint">Anyone with the link can see your name, time zone, last refresh and busy times for the next two weeks, not event titles or guests. Revoke a link to stop access.</p>
+  <form method="post" action="/sharing/create">
+    <div class="fields">
+      <label>Who is it for? <input name="label" maxlength="40" required autocomplete="off" value="{{.Label}}"></label>
+      <label>Link expires
+        <select name="days">
+          <option value="7"{{if eq .Days "7"}} selected{{end}}>After 7 days</option>
+          <option value="30"{{if eq .Days "30"}} selected{{end}}>After 30 days</option>
+          <option value="90"{{if eq .Days "90"}} selected{{end}}>After 90 days</option>
+          <option value="0"{{if eq .Days "0"}} selected{{end}}>Only when revoked</option>
+        </select>
+      </label>
+    </div>
+    <fieldset>
+      <legend>Which calendar accounts?</legend>
+      {{if .Calendars}}
+        <label class="check"><input type="radio" name="scope" value="selected" required> Only the accounts I select</label>
+        <div class="choices">
+          {{range .Calendars}}<label class="check"><input type="checkbox" name="calendar" value="{{.ID}}"> {{.ID}}</label>{{end}}
+        </div>
+        <p class="help">Choose at least one for this option. For a Google mirror, exclude the calendar it writes to.</p>
+      {{else}}
+        <p class="hint">No enabled calendars yet. <a href="/sources">Connect a calendar</a> to limit this link to specific accounts.</p>
+      {{end}}
+      <label class="check"><input type="radio" name="scope" value="all" required> All enabled accounts, including future ones</label>
+      {{if .Calendars}}<p class="help">Clear the checkboxes above to share all calendars.</p>{{end}}
+    </fieldset>
+    <button class="primary">Create link</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Household feed</h2>
+  <p>Separate from free/busy. Choose <b>Private</b> on an <a href="/">inbox item</a> to opt in with a note. The feed includes that note, item ID, type, urgency and arrival time, not the original title or link.</p>
+  {{template "feedFacts" .}}
+</section>
+</main>
+{{template "foot" .}}
