@@ -15,11 +15,15 @@ cloud service or AI provider is required.
 [Configuration](#configuration) · [Contribute](CONTRIBUTING.md) ·
 [Security](SECURITY.md) · [MIT license](LICENSE)
 
+<img src="docs/images/inbox.png" width="640" alt="The demo inbox with three sample items. A failed nightly backup is marked urgent and shows 3 updates in one item, above a Slack message and a calendar invite.">
+
 ## Try it locally
 
-With Go 1.27.5 or newer, from this checkout:
+With Git and Go 1.27.5 or newer:
 
 ```sh
+git clone https://github.com/lawzava/attn.git
+cd attn
 go run . demo
 ```
 
