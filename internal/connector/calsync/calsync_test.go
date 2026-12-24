@@ -70,8 +70,8 @@ func TestCalendarItems(t *testing.T) {
 	s := &Syncer{Fetch: f.fetch, Loc: time.UTC, Every: 30 * time.Millisecond, Link: func(ical.Event) string { return "https://dav.example/cal" }}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
+	sink.Now = func() time.Time { return now }
 	env := sink.Env("", nil)
-	env.Now = func() time.Time { return now }
 	go func() { done <- s.Run(ctx, env) }()
 
 	connectortest.Eventually(t, "first poll", func() bool { return len(sink.Open(t)) == 2 })

@@ -24,6 +24,7 @@ type Sink struct {
 	P       *pipeline.Pipeline
 	Source  string
 	Account string
+	Now     func() time.Time // Set before calling Env to share a clock with Open.
 
 	mu     sync.Mutex
 	cursor string
@@ -39,7 +40,7 @@ func New(t *testing.T, source, account string) *Sink {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { st.Close() })
-	return &Sink{Store: st, P: pipeline.New(st, rules.Policy{}), Source: source, Account: account}
+	return &Sink{Store: st, P: pipeline.New(st, rules.Policy{}), Source: source, Account: account, Now: time.Now}
 }
 
 // Ingest implements connector.Sink.
@@ -85,13 +86,13 @@ func (s *Sink) OKs() int {
 // Env builds a run environment with the given cursor and a fast budget.
 func (s *Sink) Env(cursor string, kick <-chan struct{}) connector.Env {
 	return connector.Env{Account: store.Account{ID: s.Account, Source: s.Source, Cursor: cursor},
-		Sink: s, Budget: connector.NewBudget(100, 100, s.Account), Kick: kick, Now: time.Now}
+		Sink: s, Budget: connector.NewBudget(100, 100, s.Account), Kick: kick, Now: s.Now}
 }
 
 // Open lists open items.
 func (s *Sink) Open(t *testing.T) []model.Item {
 	t.Helper()
-	items, err := s.Store.Items(context.Background(), store.ListOpen, time.Now())
+	items, err := s.Store.Items(context.Background(), store.ListOpen, s.Now())
 	if err != nil {
 		t.Fatal(err)
 	}

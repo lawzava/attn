@@ -127,8 +127,8 @@ func TestCalendarSync(t *testing.T) {
 	sink := connectortest.New(t, "gcal", "gcal:work")
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
+	sink.Now = func() time.Time { return now }
 	env := sink.Env("", nil)
-	env.Now = func() time.Time { return now }
 	go func() { done <- k.Run(ctx, env) }()
 
 	connectortest.Eventually(t, "invite", func() bool { return bySummary(sink.Open(t), "Planning") != nil })
